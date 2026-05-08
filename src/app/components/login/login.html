@@ -1,1 +1,52 @@
-<p>login works!</p>
+<div class="auth-container">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Sign In</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="signInForm" (ngSubmit)="onSignIn()">
+            <mat-form-field>
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email">
+            </mat-form-field>
+            
+            <mat-form-field>
+              <mat-label>Password</mat-label>
+              <input matInput type="password" formControlName="password">
+            </mat-form-field>
+            
+            @if (errorMessage()) {
+              <div class="error">{{ errorMessage() }}</div>
+            }
+            
+            <div class="button-group">
+              <button mat-raised-button color="primary" type="submit" 
+                      [disabled]="signInForm.invalid || isLoading()">
+                @if (isLoading() && !isGoogleLoading()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  Sign In
+                }
+              </button>
+              
+              <button mat-raised-button type="button" 
+                      (click)="onSignUp()" [disabled]="isLoading()">
+                Sign Up
+              </button>
+            </div>
+          </form>
+          
+          <mat-divider></mat-divider>
+          
+          <button mat-raised-button color="accent" 
+                  (click)="onGoogleSignIn()" [disabled]="isLoading()">
+            @if (isGoogleLoading()) {
+              <mat-spinner diameter="20"></mat-spinner>
+              Redirecting to Google...
+            } @else {
+              Sign in with Google
+            }
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
