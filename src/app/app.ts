@@ -22,11 +22,11 @@ export class App {
       console.log('Auth state changed:', { user: !!user, currentUrl });
       
       if (user && (currentUrl === '/auth/login' || currentUrl === '/')) {
-        // User is authenticated but on sign-in page or root, redirect to main app
-        console.log('Redirecting authenticated user to /company/all');
+        // User is authenticated but on login page or root, redirect to main app
+        console.log('Redirecting authenticated user to /search');
         this.router.navigate(['/search']);
       } else if (!user && !currentUrl.startsWith('/auth/')) {
-        // User is not authenticated and not on auth page, redirect to sign-in
+        // User is not authenticated and not on auth page, redirect to login
         console.log('Redirecting unauthenticated user to /auth/login');
         this.router.navigate(['/auth/login']);
       }
