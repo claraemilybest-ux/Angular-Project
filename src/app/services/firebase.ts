@@ -1,6 +1,31 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AuthService } from './auth';
+import { Firestore, collection, addDoc, collectionData } from '@angular/fire/firestore';
+import { Observable } from 'rxjs';
+
+import { Product } from '../models/product';
 
 @Injectable({
   providedIn: 'root',
 })
-export class Firebase {}
+export class FirebaseService {
+  private authService = inject(AuthService);
+  private firestore = inject(Firestore);
+
+  userID = this.authService.userID();
+
+  async addProductToCart(productId: string): Promise<string> {
+    const uid = this.authService.userID();
+    if (!uid) throw new Error('User not authenticated');
+    const cartRef = collection(this.firestore, `users/${uid}/cart`);
+    const docRef = await addDoc(cartRef, { productId, addedAt: new Date().toISOString() });
+    return docRef.id;
+  }
+
+  getCartItems(): Observable<Product[]> {
+    const uid = this.authService.userID();
+    if (!uid) throw new Error('User not authenticated');
+    const cartRef = collection(this.firestore, `users/${uid}/cart`);
+    return collectionData(cartRef, { idField: 'id' }) as Observable<any[]>;
+  }
+}

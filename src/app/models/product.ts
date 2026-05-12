@@ -1,5 +1,5 @@
 export interface Product {
-  id: number;
+  id: string;
   brand: string;
   name: string;
   price: number;

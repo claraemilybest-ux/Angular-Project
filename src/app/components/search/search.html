@@ -37,6 +37,14 @@
           </mat-card-content>
           <mat-card-actions>
             <a mat-button color="primary" [href]="p.product_link" target="_blank">View</a>
+            <button
+              mat-stroked-button
+              color="accent"
+              (click)="addToCart(p.id)"
+              [disabled]="isAdded(p.id)"
+            >
+              {{ isAdded(p.id) ? 'Added' : '+ Cart' }}
+            </button>
           </mat-card-actions>
         </mat-card>
       </mat-grid-tile>

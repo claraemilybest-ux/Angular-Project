@@ -79,4 +79,8 @@ export class AuthService {
     return !!this.currentUser();
   }
 
+  userID(): string | null {
+    return this.currentUser()?.uid || null;
+  }
+
 }

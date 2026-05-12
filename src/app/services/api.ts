@@ -24,6 +24,10 @@ export class API {
     return this.http.get<Product[]>(url);
   }
 
-      
-  
+  //id in model says it is a number watch that for errors
+  public getProductsByID(id: string): Observable<Product> {
+    const url = `http://makeup-api.herokuapp.com/api/v1/products/${id}.json`;
+    return this.http.get<Product>(url);
+  }
+
 }

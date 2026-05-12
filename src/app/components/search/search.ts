@@ -11,6 +11,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatGridListModule } from '@angular/material/grid-list';
 
+import { FirebaseService } from '../../services/firebase';
+
 @Component({
   selector: 'app-search',
   imports: [
@@ -35,7 +37,9 @@ export class Search implements OnInit {
   selectedBrand: string = '';
   selectedType: string = '';
 
-  constructor(private api: API) {}
+  addedProductIds = new Set<string>();
+
+  constructor(private api: API, private firebaseService: FirebaseService) {}
 
   ngOnInit(): void {
     // Perform any initialization logic here
@@ -80,5 +84,27 @@ export class Search implements OnInit {
     this.selectedBrand = '';
     this.selectedType = '';
     this.loadProducts();
+  }
+
+  addToCart(productId?: string) {
+    if (!productId) return;
+    // optimistic UI: disable immediately
+    this.addedProductIds.add(productId);
+
+    this.firebaseService.addProductToCart(productId)
+      .then(() => {
+        // already marked as added
+        console.log(`Product ${productId} added to cart`);
+      })
+      .catch((err) => {
+        // rollback on error
+        this.addedProductIds.delete(productId);
+        console.error('Failed to add to cart', err);
+      });
+  }
+
+  isAdded(productId?: string): boolean {
+    if (!productId) return false;
+    return this.addedProductIds.has(productId);
   }
 }
