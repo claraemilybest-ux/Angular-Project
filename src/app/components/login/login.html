@@ -30,7 +30,7 @@
               </button>
               
               <button mat-raised-button type="button" 
-                      (click)="onSignUp()" [disabled]="isLoading()">
+                      (click)="onSignUp()" [disabled]="signInForm.invalid || isLoading()">
                 Sign Up
               </button>
             </div>
