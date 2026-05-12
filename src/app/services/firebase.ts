@@ -14,11 +14,11 @@ export class FirebaseService {
 
   userID = this.authService.userID();
 
-  async addProductToCart(productId: string): Promise<string> {
+  async addProductToCart(product: Product): Promise<string> {
     const uid = this.authService.userID();
     if (!uid) throw new Error('User not authenticated');
     const cartRef = collection(this.firestore, `users/${uid}/cart`);
-    const docRef = await addDoc(cartRef, { productId, addedAt: new Date().toISOString() });
+    const docRef = await addDoc(cartRef, { ...product, addedAt: new Date().toISOString() });
     return docRef.id;
   }
 
@@ -26,6 +26,6 @@ export class FirebaseService {
     const uid = this.authService.userID();
     if (!uid) throw new Error('User not authenticated');
     const cartRef = collection(this.firestore, `users/${uid}/cart`);
-    return collectionData(cartRef, { idField: 'id' }) as Observable<any[]>;
+    return collectionData(cartRef, { idField: 'id' }) as Observable<Product[]>;
   }
 }

@@ -40,7 +40,7 @@
             <button
               mat-stroked-button
               color="accent"
-              (click)="addToCart(p.id)"
+              (click)="addToCart(p)"
               [disabled]="isAdded(p.id)"
             >
               {{ isAdded(p.id) ? 'Added' : '+ Cart' }}

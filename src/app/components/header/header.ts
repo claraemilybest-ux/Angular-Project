@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [
+    RouterModule
+  ],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })

@@ -1,1 +1,12 @@
-<p>cart works!</p>
+<div>
+    <app-header></app-header>
+    <mat-list>
+        <mat-list-item *ngFor="let item of cartItems$ | async">
+            <img [src]="item.image_link" alt="{{item.name}}" style="width: 50px; height: 50px; object-fit: cover; margin-right: 12px;">
+            <div>
+                <h3>{{ item.name }}</h3>
+                <p>Price: {{ item.price | currency }}</p>
+            </div>
+        </mat-list-item>
+    </mat-list>
+</div>

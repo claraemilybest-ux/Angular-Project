@@ -86,19 +86,19 @@ export class Search implements OnInit {
     this.loadProducts();
   }
 
-  addToCart(productId?: string) {
-    if (!productId) return;
+  addToCart(product?: Product) {
+    if (!product || !product.id) return;
     // optimistic UI: disable immediately
-    this.addedProductIds.add(productId);
+    this.addedProductIds.add(product.id);
 
-    this.firebaseService.addProductToCart(productId)
+    this.firebaseService.addProductToCart(product)
       .then(() => {
         // already marked as added
-        console.log(`Product ${productId} added to cart`);
+        console.log(`Product ${product.id} added to cart`);
       })
       .catch((err) => {
         // rollback on error
-        this.addedProductIds.delete(productId);
+        this.addedProductIds.delete(product.id);
         console.error('Failed to add to cart', err);
       });
   }
