@@ -11,16 +11,17 @@ export class API {
 
   constructor(private http: HttpClient) {}
 
-  public getBrands(): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.baseUrl}?brand`);
-  }
-
   public getAllProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.baseUrl);
   }
 
-  public getProductsSearch(brand: string, productType: string): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.baseUrl}?brand=${brand}&product_type=${productType}`);
+  public getProductsSearch(brand?: string, productType?: string): Observable<Product[]> {
+    // build query only for provided params
+    const params: string[] = [];
+    if (brand) params.push(`brand=${encodeURIComponent(brand)}`);
+    if (productType) params.push(`product_type=${encodeURIComponent(productType)}`);
+    const url = params.length ? `${this.baseUrl}?${params.join('&')}` : this.baseUrl;
+    return this.http.get<Product[]>(url);
   }
 
       
