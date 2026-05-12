@@ -2,10 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { API } from '../../services/api';
 import { Product } from '../../models/product';
 import { CommonModule } from '@angular/common';
+import { Header } from '../header/header';
+import {MatChipsModule} from '@angular/material/chips';
 
 @Component({
   selector: 'app-search',
-  imports: [CommonModule],
+  imports: [CommonModule, Header, MatChipsModule],
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
