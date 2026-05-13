@@ -1,1 +1,24 @@
-<p>details works!</p>
+<div>
+    <app-header></app-header>
+    <div *ngIf="product; else noProduct" style="padding:16px; max-width:900px; margin:0 auto;">
+    <mat-card>
+      <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+        <img [src]="product.image_link" alt="{{product.name}}" style="width:240px; height:240px; object-fit:contain; background:#fff;"/>
+        <div style="flex:1;">
+          <h2 style="margin-top:0;">{{ product.name }}</h2>
+          <p style="font-weight:600; margin:8px 0;">{{ product.brand }}</p>
+          <p style="color:#666; margin:4px 0;">{{ product.product_type }} · {{ product.category }}</p>
+          <p style="font-weight:600; margin:8px 0;">{{ product.price | currency }}</p>
+          <p *ngIf="product.description">{{ product.description }}</p>
+          <p *ngIf="product.product_link"><a [href]="product.product_link" target="_blank">View on source</a></p>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <ng-template #noProduct>
+    <div style="padding:16px;">
+      <p>Product not found.</p>
+    </div>
+  </ng-template>
+</div>

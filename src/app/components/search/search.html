@@ -29,18 +29,19 @@
   <div style="padding: 16px;">
     <mat-grid-list cols="4" rowHeight="300px" gutterSize="12px">
       <mat-grid-tile *ngFor="let p of product">
-        <mat-card class="product-card">
+        <mat-card class="product-card" style="cursor:pointer" (click)="openDetails(p)">
           <img mat-card-image [src]="p.image_link" alt="{{p.name}}" style="height:140px; object-fit:contain; background:#fff;">
           <mat-card-content>
             <h3 style="margin:8px 0 4px;">{{ p.name }}</h3>
             <p style="margin:0; font-size:13px; color:#666;">{{ p.brand }} · {{ p.product_type }}</p>
+            <p style="margin:0; font-size:13px; color:#666;">{{ p.price | currency }}</p>
           </mat-card-content>
           <mat-card-actions>
-            <a mat-button color="primary" [href]="p.product_link" target="_blank">View</a>
+            <a mat-button color="primary" [href]="p.product_link" target="_blank" (click)="$event.stopPropagation()">View</a>
             <button
               mat-stroked-button
               color="accent"
-              (click)="addToCart(p)"
+              (click)="addToCart(p, $event)"
               [disabled]="isAdded(p.id)"
             >
               {{ isAdded(p.id) ? 'Added' : '+ Cart' }}

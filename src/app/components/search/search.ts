@@ -12,6 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatGridListModule } from '@angular/material/grid-list';
 
 import { FirebaseService } from '../../services/firebase';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-search',
@@ -39,7 +40,7 @@ export class Search implements OnInit {
 
   addedProductIds = new Set<string>();
 
-  constructor(private api: API, private firebaseService: FirebaseService) {}
+  constructor(private api: API, private firebaseService: FirebaseService, private router: Router) {}
 
   ngOnInit(): void {
     // Perform any initialization logic here
@@ -86,7 +87,8 @@ export class Search implements OnInit {
     this.loadProducts();
   }
 
-  addToCart(product?: Product) {
+  addToCart(product?: Product, event?: Event) {
+    if (event) event.stopPropagation();
     if (!product || !product.id) return;
     // optimistic UI: disable immediately
     this.addedProductIds.add(product.id);
@@ -106,5 +108,10 @@ export class Search implements OnInit {
   isAdded(productId?: string): boolean {
     if (!productId) return false;
     return this.addedProductIds.has(productId);
+  }
+
+  openDetails(product: Product) {
+    if (!product || !product.id) return;
+    this.router.navigate(['/details', product.id], { state: { product } });
   }
 }
