@@ -16,9 +16,26 @@
     </mat-card>
   </div>
 
+  <div  style="padding:16px; max-width:900px; margin:0 auto;">
+    <h3 style="margin:8px 0;">More like this</h3>
+    <mat-grid-list cols="5" rowHeight="180px" gutterSize="12px">
+      <mat-grid-tile *ngFor="let rp of relatedProducts">
+        <mat-card style="height:100%; cursor:pointer" (click)="openDetails(rp)">
+          <img mat-card-image [src]="rp.image_link" alt="{{rp.name}}" style="height:110px; object-fit:contain; background:#fff;">
+          <mat-card-content>
+            <h4 style="margin:8px 0 4px; font-size:14px;">{{ rp.name }}</h4>
+            <p style="margin:0; font-size:13px; color:#666;">{{ rp.price | currency }}</p>
+          </mat-card-content>
+        </mat-card>
+      </mat-grid-tile>
+    </mat-grid-list>
+  </div>
+  
   <ng-template #noProduct>
     <div style="padding:16px;">
       <p>Product not found.</p>
     </div>
   </ng-template>
+
+
 </div>
