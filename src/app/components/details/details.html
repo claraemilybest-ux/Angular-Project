@@ -9,6 +9,14 @@
           <p style="font-weight:600; margin:8px 0;">{{ product.brand }}</p>
           <p style="color:#666; margin:4px 0;">{{ product.product_type }} · {{ product.category }}</p>
           <p style="font-weight:600; margin:8px 0;">{{ product.price | currency }}</p>
+
+          <!-- Add to cart button for main product -->
+          <div style="margin:12px 0;">
+            <button mat-raised-button color="accent" (click)="addToCart(product, $event)" [disabled]="isAdded(product.id)">
+              {{ isAdded(product.id) ? 'Added' : 'Add to cart' }}
+            </button>
+          </div>
+
           <p *ngIf="product.description">{{ product.description }}</p>
           <p *ngIf="product.product_link"><a [href]="product.product_link" target="_blank">View on source</a></p>
         </div>
@@ -25,6 +33,12 @@
           <mat-card-content>
             <h4 style="margin:8px 0 4px; font-size:14px;">{{ rp.name }}</h4>
             <p style="margin:0; font-size:13px; color:#666;">{{ rp.price | currency }}</p>
+
+            <div style="margin-top:8px;">
+              <button mat-stroked-button color="accent" (click)="addToCart(rp, $event)" [disabled]="isAdded(rp.id)">
+                {{ isAdded(rp.id) ? 'Added' : '+ Cart' }}
+              </button>
+            </div>
           </mat-card-content>
         </mat-card>
       </mat-grid-tile>

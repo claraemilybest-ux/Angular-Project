@@ -30,4 +30,10 @@ export class API {
     return this.http.get<Product>(url);
   }
 
+  public getProductsByType(type: string): Observable<Product[]> {
+    const url = `${this.baseUrl}?product_type=${encodeURIComponent(type)}`;
+    return this.http.get<Product[]>(url);
+  }
+
+
 }

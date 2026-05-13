@@ -7,6 +7,8 @@ import { API } from '../../services/api';
 import { M, R } from '@angular/cdk/keycodes';
 import { MatCardModule } from '@angular/material/card';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { MatButtonModule } from '@angular/material/button';
+import { FirebaseService } from '../../services/firebase';
 
 @Component({
   selector: 'app-details',
@@ -15,6 +17,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
     Header,
     MatCardModule,
     MatGridListModule,
+    MatButtonModule,
     RouterModule,
   ],
   templateUrl: './details.html',
@@ -24,7 +27,10 @@ export class Details {
   product: Product | null = null;
   relatedProducts: Product[] = [];
 
-  constructor(private router: Router, private route: ActivatedRoute, private api: API, private cdr: ChangeDetectorRef) {}
+  // track added product ids for optimistic UI
+  addedProductIds = new Set<string>();
+
+  constructor(private router: Router, private route: ActivatedRoute, private api: API, private cdr: ChangeDetectorRef, private firebaseService: FirebaseService) {}
 
   ngOnInit(): void {
     // try to get product from navigation state
@@ -40,16 +46,15 @@ export class Details {
     console.log('Details: route id', id);
     if (!id) return;
     this.api.getAllProducts().subscribe(products => {
-      this.product = products.find(p => p.id === id) || null;
+      this.product = products.find(p => String(p.id) === String(id)) || null;
       console.log('Details: loaded product from API', this.product);
-      if (this.product) this.loadRelatedProducts(products);
+      if (this.product) this.loadRelatedProducts();
     });
   }
 
-    private loadRelatedProducts(allProducts?: Product[]) {
-    // normalize product_type for robust matching
+  private loadRelatedProducts() {
     const rawType = this.product?.product_type;
-    const type = rawType ? String(rawType).trim().toLowerCase() : '';
+    const type = rawType ? String(rawType).trim() : '';
     if (!type) {
       this.relatedProducts = [];
       console.log('Details: no product_type to match on');
@@ -57,23 +62,44 @@ export class Details {
       return;
     }
 
-    const matchesType = (p: Product) => {
-      const pType = p?.product_type ? String(p.product_type).trim().toLowerCase() : '';
-      return pType === type && p.id !== this.product?.id;
-    };
-
-    if (allProducts) {
-      this.relatedProducts = allProducts.filter(matchesType).slice(0, 5);
-      console.log('Details: relatedProducts (from allProducts)', this.relatedProducts);
+    // use the API endpoint that fetches by product type
+    this.api.getProductsByType(type).subscribe(products => {
+      // filter out the current product and take up to 5 results
+      this.relatedProducts = products
+        .filter(p => String(p.id) !== String(this.product?.id))
+        .slice(0, 5);
+      console.log('Details: relatedProducts (from getProductsByType)', this.relatedProducts);
       this.cdr.detectChanges();
-      return;
-    }
-
-    this.api.getAllProducts().subscribe(products => {
-      this.relatedProducts = products.filter(matchesType).slice(0, 5);
-      console.log('Details: relatedProducts (from API)', this.relatedProducts);
+    }, err => {
+      console.error('Details: failed to load related products', err);
+      this.relatedProducts = [];
       this.cdr.detectChanges();
     });
+  }
+
+  addToCart(p: Product | null, event?: Event) {
+    if (event) event.stopPropagation();
+    if (!p || !p.id) return;
+    const id = String(p.id);
+    // optimistic UI
+    this.addedProductIds.add(id);
+    this.cdr.detectChanges();
+
+    this.firebaseService.addProductToCart(p)
+      .then(() => {
+        console.log('Added to cart', id);
+        this.cdr.detectChanges();
+      })
+      .catch(err => {
+        console.error('Failed to add to cart', err);
+        this.addedProductIds.delete(id);
+        this.cdr.detectChanges();
+      });
+  }
+
+  isAdded(productId?: string): boolean {
+    if (!productId) return false;
+    return this.addedProductIds.has(String(productId));
   }
 
   openDetails(p: Product) {
