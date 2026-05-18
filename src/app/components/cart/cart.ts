@@ -7,7 +7,7 @@ import { MatListModule } from '@angular/material/list';
 
 import { FirebaseService } from '../../services/firebase';
 import { Product } from '../../models/product';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-cart',
@@ -23,8 +23,12 @@ import { Observable } from 'rxjs';
 })
 export class Cart {
   cartItems$: Observable<Product[]>;
+  total$: Observable<number>;
 
   constructor(private firebaseService: FirebaseService) {
     this.cartItems$ = this.firebaseService.getCartItems();
+    this.total$ = this.cartItems$.pipe(
+      map(items => (items ?? []).reduce((sum, item) => sum + (Number(item.price) || 0), 0))
+    );
   }
 }
