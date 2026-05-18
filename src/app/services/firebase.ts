@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth';
-import { Firestore, collection, addDoc, collectionData } from '@angular/fire/firestore';
+import { Firestore, addDoc, collectionData } from '@angular/fire/firestore';
+import { collection } from 'firebase/firestore';
 import { Observable } from 'rxjs';
 
 import { Product } from '../models/product';
