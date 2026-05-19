@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth';
 import { Firestore, addDoc, collectionData } from '@angular/fire/firestore';
-import { collection, deleteDoc, doc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, updateDoc, writeBatch } from 'firebase/firestore';
 import { Observable } from 'rxjs';
 
 import { Product } from '../models/product';
@@ -19,7 +19,7 @@ export class FirebaseService {
     const uid = this.authService.userID();
     if (!uid) throw new Error('User not authenticated');
     const cartRef = collection(this.firestore, `users/${uid}/cart`);
-    const docRef = await addDoc(cartRef, { ...product, addedAt: new Date().toISOString() });
+    const docRef = await addDoc(cartRef, { ...product, quantity: product.quantity ?? 1, addedAt: new Date().toISOString() });
     return docRef.id;
   }
 
@@ -35,5 +35,23 @@ export class FirebaseService {
     if (!uid) throw new Error('User not authenticated');
     const productDocRef = doc(this.firestore, `users/${uid}/cart/${productId}`);
     await deleteDoc(productDocRef);
+  }
+
+  async updateCartItemQuantity(productId: string, quantity: number): Promise<void> {
+    const uid = this.authService.userID();
+    if (!uid) throw new Error('User not authenticated');
+    const productDocRef = doc(this.firestore, `users/${uid}/cart/${productId}`);
+    await updateDoc(productDocRef, { quantity });
+  }
+
+  async clearCart(): Promise<void> {
+    const uid = this.authService.userID();
+    if (!uid) throw new Error('User not authenticated');
+    const cartRef = collection(this.firestore, `users/${uid}/cart`);
+    const snapshot = await getDocs(cartRef);
+    if (snapshot.empty) return;
+    const batch = writeBatch(this.firestore);
+    snapshot.forEach(docSnap => batch.delete(docSnap.ref));
+    await batch.commit();
   }
 }

@@ -8,4 +8,5 @@ export interface Product {
   description: string;
   category: string;
   product_type: string;
+  quantity?: number;
 }
