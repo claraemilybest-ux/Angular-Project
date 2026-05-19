@@ -1,15 +1,21 @@
 <div>
     <app-header></app-header>
-    <mat-list>
-        <mat-list-item *ngFor="let item of cartItems$ | async" class="cart-item">
-            <img [src]="item.image_link" alt="{{item.name}}" class="cart-thumb" style="width:50px;height:50px;object-fit:cover;margin-right:12px;">
-            <div class="cart-details">
-                <h3 class="cart-name">{{ item.name }}</h3>
-                <p class="cart-brand">Brand: {{ item.brand }}</p>
-                <p class="cart-price">Price: {{ item.price | currency }}</p>
-            </div>
-        </mat-list-item>
-    </mat-list>
+
+    <mat-card *ngFor="let item of cartItems$ | async" class="cart-item">
+        <img [src]="item.image_link" alt="{{item.name}}" class="cart-thumb"
+            style="width:50px;height:50px;object-fit:cover;margin-right:12px;">
+        <div class="cart-details">
+            <h3 class="cart-name">{{ item.name }}</h3>
+            <p class="cart-brand">Brand: {{ item.brand }}</p>
+            <p class="cart-price">Price: {{ item.price | currency }}</p>
+        </div>
+
+        <button mat-button color="warn" (click)="removeFromCart(item.id)" aria-label="Remove {{item.name}} from cart"
+            style="margin-left:auto;">
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            Remove
+        </button>
+    </mat-card>
 
     <div class="cart-total" style="margin-top:16px;text-align:right;font-weight:600;">
         Total: {{ total$ | async | currency }}
