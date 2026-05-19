@@ -11,6 +11,7 @@ import { Product } from '../../models/product';
 import { BehaviorSubject, map, Observable, Subscription } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-cart',
@@ -34,7 +35,7 @@ export class Cart implements OnDestroy {
   isCheckingOut = false;
   private sub: Subscription;
 
-  constructor(private firebaseService: FirebaseService) {
+  constructor(private firebaseService: FirebaseService, private router: Router) {
     this.sub = this.firebaseService.getCartItems().subscribe(items => {
       this.cartItemsSubject.next(items ?? []);
     });
@@ -46,6 +47,14 @@ export class Cart implements OnDestroy {
 
   ngOnDestroy() {
     this.sub?.unsubscribe();
+  }
+
+  // accept the cart item and navigate using original product id if present
+  openDetails(item: Product) {
+    if (!item) return;
+    const targetId = (item as any).productId || item.id;
+    // pass the cart item as state (details page will prefer navigation state if present)
+    this.router.navigate(['/details', targetId], { state: { product: item } });
   }
 
   async removeFromCart(itemId?: string) {

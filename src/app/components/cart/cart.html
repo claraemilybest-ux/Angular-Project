@@ -1,22 +1,26 @@
 <div>
     <app-header></app-header>
 
+    <!-- use mat-card for the repeated item (mat-grid-tile requires a parent mat-grid-list) -->
     <mat-card *ngFor="let item of cartItems$ | async" class="cart-item" style="display:flex;align-items:center;">
-        <img [src]="item.image_link" alt="{{item.name}}" class="cart-thumb"
-            style="width:50px;height:50px;object-fit:cover;margin-right:12px;">
-        <div class="cart-details" style="flex:1;">
-            <h3 class="cart-name">{{ item.name }}</h3>
-            <p class="cart-brand">Brand: {{ item.brand }}</p>
-            <p class="cart-price">Price: {{ item.price | currency }}</p>
+        <div (click)="openDetails(item)" style="display:flex;align-items:center;flex:1;">
+            <img [src]="item.image_link" alt="{{item.name}}" class="cart-thumb"
+                style="width:50px;height:50px;object-fit:cover;margin-right:12px;">
+            <div class="cart-details" style="flex:1;">
+                <h3 class="cart-name">{{ item.name }}</h3>
+                <p class="cart-brand">Brand: {{ item.brand }}</p>
+                <p class="cart-price">Price: {{ item.price | currency }}</p>
+            </div>
         </div>
 
-        <mat-form-field appearance="outline" style="width:90px;margin-right:12px;">
+        <mat-form-field appearance="outline" style="width:90px;margin-right:12px;" (click)="$event.stopPropagation()">
             <input matInput type="number" min="1" [value]="item.quantity || 1"
-                (change)="updateQuantity(item.id, $any($event.target).value)" aria-label="Quantity for {{item.name}}">
+                (change)="updateQuantity(item.id, $any($event.target).value)"
+                aria-label="Quantity for {{item.name}}">
         </mat-form-field>
 
-        <button mat-button color="warn" (click)="removeFromCart(item.id)" aria-label="Remove {{item.name}} from cart"
-            style="margin-left:8px;">
+        <button mat-button color="warn" (click)="removeFromCart(item.id); $event.stopPropagation()"
+            aria-label="Remove {{item.name}} from cart" style="margin-left:8px;">
             <mat-icon aria-hidden="true">delete</mat-icon>
             Remove
         </button>
@@ -24,7 +28,8 @@
 
     <div class="cart-total" style="margin-top:16px;text-align:right;font-weight:600;">
         Total: {{ total$ | async | currency }}
-        <button mat-raised-button color="primary" (click)="checkout()" [disabled]="isCheckingOut" style="margin-left:12px;">
+        <button mat-raised-button color="primary" (click)="checkout()" [disabled]="isCheckingOut"
+            style="margin-left:12px;">
             Checkout
         </button>
     </div>
