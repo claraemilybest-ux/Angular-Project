@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { Header } from '../header/header';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { Product } from '../../models/product';
 import { API } from '../../services/api';
 import { M, R } from '@angular/cdk/keycodes';
@@ -9,6 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { FirebaseService } from '../../services/firebase';
+import { Header } from '../header/header';
 
 @Component({
   selector: 'app-details',
@@ -23,32 +24,56 @@ import { FirebaseService } from '../../services/firebase';
   templateUrl: './details.html',
   styleUrl: './details.css',
 })
-export class Details {
+export class Details implements OnInit, OnDestroy {
   product: Product | null = null;
   relatedProducts: Product[] = [];
-
   // track added product ids for optimistic UI
   addedProductIds = new Set<string>();
+
+  private routeSub?: Subscription;
 
   constructor(private router: Router, private route: ActivatedRoute, private api: API, private cdr: ChangeDetectorRef, private firebaseService: FirebaseService) {}
 
   ngOnInit(): void {
-    // try to get product from navigation state
-    const stateProduct = (history.state && (history.state as any).product) as Product | undefined;
-    if (stateProduct) {
-      this.product = stateProduct;
-      console.log('Details: loaded product from state', this.product);
-      this.loadRelatedProducts();
-      return;
-    }
-    // fallback: load product by id from API (uses getAllProducts then find)
-    const id = this.route.snapshot.paramMap.get('id');
-    console.log('Details: route id', id);
-    if (!id) return;
+    // subscribe to route paramMap so navigation to the same component with a different id updates the view
+    this.routeSub = this.route.paramMap.subscribe(paramMap => {
+      const id = paramMap.get('id');
+      console.log('Details: route id (paramMap)', id);
+
+      // prefer navigation state when available and its id matches the param
+      const stateProduct = (history.state && (history.state as any).product) as Product | undefined;
+      if (stateProduct && String(stateProduct.id) === String(id)) {
+        this.product = stateProduct;
+        console.log('Details: loaded product from state', this.product);
+        this.loadRelatedProducts();
+        return;
+      }
+
+      // fallback: load product by id from API
+      if (!id) {
+        this.product = null;
+        return;
+      }
+
+      this.loadProductById(String(id));
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+  }
+
+  private loadProductById(id: string) {
+    // fetch all products and find the one matching id (keeps current behavior)
     this.api.getAllProducts().subscribe(products => {
       this.product = products.find(p => String(p.id) === String(id)) || null;
       console.log('Details: loaded product from API', this.product);
       if (this.product) this.loadRelatedProducts();
+      this.cdr.detectChanges();
+    }, err => {
+      console.error('Details: failed to load product by id', err);
+      this.product = null;
+      this.cdr.detectChanges();
     });
   }
 
